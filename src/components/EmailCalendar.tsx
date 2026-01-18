@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { Calendar, dateFnsLocalizer, View } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
-import enUS from "date-fns/locale/en-US";
+import { enUS } from "date-fns/locale/en-US";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import { Doc } from "../../convex/_generated/dataModel";
 
@@ -66,31 +66,43 @@ export function EmailCalendar({
     [onSelectEvent]
   );
 
-  // Custom event style based on status
+  // Custom event style based on status - using shadcn color tokens
   const eventStyleGetter = (event: CalendarEvent) => {
     const email = event.resource;
-    let backgroundColor = "#3b82f6"; // blue for pending
 
-    if (email.status === "sent") {
-      backgroundColor = "#10b981"; // green for sent
-    } else if (email.status === "failed") {
-      backgroundColor = "#ef4444"; // red for failed
-    }
+    // Colors matching shadcn theme
+    const statusColors = {
+      pending: {
+        backgroundColor: "hsl(221.2 83.2% 53.3%)", // primary blue
+        color: "hsl(210 40% 98%)",
+      },
+      sent: {
+        backgroundColor: "hsl(142.1 76.2% 36.3%)", // emerald-500
+        color: "white",
+      },
+      failed: {
+        backgroundColor: "hsl(0 84.2% 60.2%)", // destructive red
+        color: "hsl(210 40% 98%)",
+      },
+    };
+
+    const colors = statusColors[email.status as keyof typeof statusColors] || statusColors.pending;
 
     return {
       style: {
-        backgroundColor,
-        borderRadius: "4px",
-        opacity: 0.8,
-        color: "white",
-        border: "0px",
-        display: "block",
+        backgroundColor: colors.backgroundColor,
+        color: colors.color,
+        borderRadius: "calc(0.5rem - 2px)",
+        border: "none",
+        boxShadow: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        fontWeight: 500,
+        fontSize: "0.75rem",
       },
     };
   };
 
   return (
-    <div className="h-[600px] bg-white p-4 rounded-lg shadow">
+    <div className="h-[650px]">
       <Calendar
         localizer={localizer}
         events={events}

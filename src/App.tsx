@@ -54,12 +54,20 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow">
-        <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/30">
+      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
-            <h1 className="text-3xl font-bold text-gray-900">Email Scheduler</h1>
-            <Button onClick={() => setIsDialogOpen(true)}>
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <CalendarIcon className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="text-xl font-semibold tracking-tight">Email Scheduler</h1>
+                <p className="text-sm text-muted-foreground">Schedule and manage your email campaigns</p>
+              </div>
+            </div>
+            <Button onClick={() => setIsDialogOpen(true)} className="shadow-sm">
               <CalendarIcon className="mr-2 h-4 w-4" />
               Schedule Email
             </Button>
@@ -67,18 +75,21 @@ function App() {
         </div>
       </header>
       <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <div className="mb-4 flex gap-4 text-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-blue-500 rounded"></div>
-            <span>Pending</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-green-500 rounded"></div>
-            <span>Sent</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-red-500 rounded"></div>
-            <span>Failed</span>
+        <div className="mb-4 flex items-center gap-6">
+          <span className="text-sm font-medium text-muted-foreground">Status:</span>
+          <div className="flex gap-4 text-sm">
+            <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full bg-primary shadow-sm"></div>
+              <span className="text-muted-foreground">Pending</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm"></div>
+              <span className="text-muted-foreground">Sent</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full bg-destructive shadow-sm"></div>
+              <span className="text-muted-foreground">Failed</span>
+            </div>
           </div>
         </div>
         <EmailCalendar
