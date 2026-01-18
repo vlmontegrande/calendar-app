@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -62,6 +63,20 @@ export function ScheduleEmailDialog({
       scheduledTime: defaultTime,
     },
   });
+
+  // Reset form with new date when dialog opens or initialDate changes
+  useEffect(() => {
+    if (open) {
+      const dateToUse = initialDate || new Date();
+      reset({
+        recipient: "",
+        subject: "",
+        body: "",
+        scheduledDate: format(dateToUse, "yyyy-MM-dd"),
+        scheduledTime: format(dateToUse, "HH:mm"),
+      });
+    }
+  }, [open, initialDate, reset]);
 
   const handleFormSubmit = async (data: EmailFormData) => {
     // Combine date and time into a timestamp
