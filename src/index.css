@@ -38,3 +38,45 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Calendar hover effects */
+/* Make entire day cell clickable for scheduling */
+.rbc-day-bg {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.rbc-day-bg:hover {
+  background-color: rgba(59, 130, 246, 0.05);
+}
+
+/* Make date cell transparent to hover so it passes through to background */
+.rbc-date-cell {
+  pointer-events: none !important;
+}
+
+/* Date number navigation - only show hover on the number itself */
+.rbc-button-link {
+  cursor: pointer;
+  padding: 4px 8px;
+  display: inline-block;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+  background-color: transparent;
+  pointer-events: auto !important;
+}
+
+.rbc-button-link:hover {
+  background-color: rgba(59, 130, 246, 0.15);
+}
+
+/* Also make other potential blocking elements transparent */
+.rbc-row-content {
+  pointer-events: none !important;
+}
+
+.rbc-event,
+.rbc-event-content,
+.rbc-row-segment {
+  pointer-events: auto !important;
+}
