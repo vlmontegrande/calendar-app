@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { EmailCalendar } from "./components/EmailCalendar";
 import { ScheduleEmailDialog } from "./components/ScheduleEmailDialog";
+import { ViewEmailDialog } from "./components/ViewEmailDialog";
 import { Doc } from "../convex/_generated/dataModel";
 import { toast } from "sonner";
 import { Button } from "./components/ui/button";
@@ -10,7 +11,9 @@ import { Calendar as CalendarIcon } from "lucide-react";
 
 function App() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const [selectedEmail, setSelectedEmail] = useState<Doc<"scheduledEmails"> | null>(null);
   const emails = useQuery(api.emails.list) || [];
   const createEmail = useMutation(api.emails.create);
   const deleteEmail = useMutation(api.emails.remove);
@@ -21,18 +24,8 @@ function App() {
   };
 
   const handleSelectEvent = (email: Doc<"scheduledEmails">) => {
-    // Show email details in a simple alert for now
-    const statusEmoji = email.status === "sent" ? "✅" : email.status === "failed" ? "❌" : "⏳";
-    const message = `${statusEmoji} Status: ${email.status}\nTo: ${email.recipient}\nSubject: ${email.subject}\n\nScheduled for: ${new Date(email.scheduledFor).toLocaleString()}`;
-
-    if (email.status === "pending") {
-      const shouldDelete = confirm(message + "\n\nDo you want to delete this scheduled email?");
-      if (shouldDelete) {
-        handleDeleteEmail(email._id);
-      }
-    } else {
-      alert(message);
-    }
+    setSelectedEmail(email);
+    setIsViewDialogOpen(true);
   };
 
   const handleSubmitEmail = async (data: {
@@ -100,6 +93,13 @@ function App() {
         onOpenChange={setIsDialogOpen}
         onSubmit={handleSubmitEmail}
         initialDate={selectedDate}
+      />
+
+      <ViewEmailDialog
+        open={isViewDialogOpen}
+        onOpenChange={setIsViewDialogOpen}
+        email={selectedEmail}
+        onDelete={handleDeleteEmail}
       />
     </div>
   );
