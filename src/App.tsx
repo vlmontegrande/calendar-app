@@ -64,7 +64,7 @@ function App() {
               </div>
               <div>
                 <h1 className="text-xl font-semibold tracking-tight">Email Scheduler</h1>
-                <p className="text-sm text-muted-foreground">Schedule and manage your email campaigns</p>
+                <p className="text-sm text-muted-foreground">Plan and visualize your scheduled mail</p>
               </div>
             </div>
             <Button onClick={() => setIsDialogOpen(true)} className="shadow-sm">
