@@ -10,6 +10,19 @@ import {
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 import { Doc } from "../../convex/_generated/dataModel";
+import { Paperclip, FileText, Image, FileSpreadsheet } from "lucide-react";
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function getFileIcon(type: string) {
+  if (type.startsWith("image/")) return Image;
+  if (type.includes("spreadsheet") || type.includes("excel") || type === "text/csv") return FileSpreadsheet;
+  return FileText;
+}
 
 interface ViewEmailDialogProps {
   open: boolean;
@@ -96,6 +109,35 @@ export function ViewEmailDialog({
               </p>
             </div>
           </div>
+
+          {/* Attachments Section */}
+          {email.attachments && email.attachments.length > 0 && (
+            <div className="grid gap-2">
+              <Label className="text-sm font-semibold flex items-center gap-2">
+                <Paperclip className="h-4 w-4" />
+                Attachments ({email.attachments.length})
+              </Label>
+              <div className="space-y-2">
+                {email.attachments.map((attachment, index) => {
+                  const FileIcon = getFileIcon(attachment.type);
+                  return (
+                    <div
+                      key={index}
+                      className="flex items-center gap-2 p-2 bg-muted rounded-md"
+                    >
+                      <FileIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm truncate">{attachment.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatFileSize(attachment.size)}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <DialogFooter>

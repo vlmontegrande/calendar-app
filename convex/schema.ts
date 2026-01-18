@@ -14,6 +14,12 @@ export default defineSchema({
     ),
     sentAt: v.optional(v.number()),
     error: v.optional(v.string()),
+    attachments: v.optional(v.array(v.object({
+      storageId: v.id("_storage"),
+      name: v.string(),
+      type: v.string(),
+      size: v.number(),
+    }))),
   }).index("by_status", ["status"])
     .index("by_scheduled_time", ["scheduledFor"]),
 });

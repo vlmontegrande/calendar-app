@@ -5,6 +5,30 @@ import { mutation, query, internalMutation, action } from "./_generated/server";
 import { api, internal } from "./_generated/api";
 import { Resend } from "resend";
 
+// Constants for attachment validation
+const MAX_ATTACHMENTS = 5;
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB per file
+const MAX_TOTAL_SIZE = 25 * 1024 * 1024; // 25MB total
+const ALLOWED_MIME_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "text/plain",
+  "text/csv",
+];
+
+// Mutation to generate upload URL for file attachments
+export const generateUploadUrl = mutation({
+  handler: async (ctx) => {
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
 // Query to get all scheduled emails
 export const list = query({
   handler: async (ctx) => {
@@ -33,14 +57,43 @@ export const create = mutation({
     subject: v.string(),
     body: v.string(),
     scheduledFor: v.number(),
+    attachments: v.optional(v.array(v.object({
+      storageId: v.id("_storage"),
+      name: v.string(),
+      type: v.string(),
+      size: v.number(),
+    }))),
   },
   handler: async (ctx, args) => {
+    // Validate attachments if provided
+    if (args.attachments) {
+      if (args.attachments.length > MAX_ATTACHMENTS) {
+        throw new Error(`Maximum ${MAX_ATTACHMENTS} attachments allowed`);
+      }
+
+      let totalSize = 0;
+      for (const attachment of args.attachments) {
+        if (attachment.size > MAX_FILE_SIZE) {
+          throw new Error(`File "${attachment.name}" exceeds maximum size of 10MB`);
+        }
+        if (!ALLOWED_MIME_TYPES.includes(attachment.type)) {
+          throw new Error(`File type "${attachment.type}" is not allowed`);
+        }
+        totalSize += attachment.size;
+      }
+
+      if (totalSize > MAX_TOTAL_SIZE) {
+        throw new Error("Total attachment size exceeds 25MB limit");
+      }
+    }
+
     const emailId = await ctx.db.insert("scheduledEmails", {
       recipient: args.recipient,
       subject: args.subject,
       body: args.body,
       scheduledFor: args.scheduledFor,
       status: "pending",
+      attachments: args.attachments,
     });
 
     // Schedule the email to be sent
@@ -99,6 +152,13 @@ export const remove = mutation({
       throw new Error("Cannot delete email that has already been sent or failed");
     }
 
+    // Delete attachment files from storage
+    if (existing.attachments) {
+      for (const attachment of existing.attachments) {
+        await ctx.storage.delete(attachment.storageId);
+      }
+    }
+
     await ctx.db.delete(args.id);
   },
 });
@@ -145,12 +205,27 @@ export const sendScheduledEmail = action({
 
       const resend = new Resend(resendApiKey);
 
+      // Prepare attachments if any
+      const attachments: { path: string; filename: string }[] = [];
+      if (email.attachments) {
+        for (const attachment of email.attachments) {
+          const url = await ctx.storage.getUrl(attachment.storageId);
+          if (url) {
+            attachments.push({
+              path: url,
+              filename: attachment.name,
+            });
+          }
+        }
+      }
+
       // Send the email
       await resend.emails.send({
         from: "test@mail.vlmontegrande.dev", // Change this to your verified domain
         to: email.recipient,
         subject: email.subject,
         text: email.body,
+        ...(attachments.length > 0 && { attachments }),
       });
 
       // Update status to sent

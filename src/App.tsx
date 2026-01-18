@@ -33,9 +33,15 @@ function App() {
     subject: string;
     body: string;
     scheduledFor: number;
+    attachments?: {
+      storageId: string;
+      name: string;
+      type: string;
+      size: number;
+    }[];
   }) => {
     try {
-      await createEmail(data);
+      await createEmail(data as any);
       toast.success("Email scheduled successfully!");
     } catch (error) {
       toast.error("Failed to schedule email");
